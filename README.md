@@ -2,6 +2,7 @@
 
 > **WorldQuant BRAIN inside DeepSeek Harness.** One bundle mounts a BRAIN MCP server, exposes its tools as `mcp__brain__*`, and adds a preflight check and a safety-first alpha research workflow.
 
+[![npm](https://img.shields.io/npm/v/dsh-worldquant?color=blue)](https://www.npmjs.com/package/dsh-worldquant)
 [![dsh-plugin](https://img.shields.io/badge/topic-dsh--plugin-6f42c1)](https://github.com/topics/dsh-plugin)
 [![license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
@@ -19,13 +20,13 @@ Not affiliated with WorldQuant. BRAIN credentials stay on your machine; this pac
 ## Install
 
 ```sh
-dsh plugin --profile web add github:Bit0620/dsh-worldquant
+dsh plugin --profile web add dsh-worldquant
 ```
 
-Or, once published:
+Or install straight from GitHub (no build step):
 
 ```sh
-dsh plugin --profile web add dsh-worldquant
+dsh plugin --profile web add github:bit0620/dsh-worldquant
 ```
 
 ## Configure a BRAIN MCP server
