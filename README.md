@@ -1,57 +1,59 @@
 # dsh-worldquant
 
-> **WorldQuant BRAIN inside DeepSeek Harness.** One bundle mounts a BRAIN MCP server, exposes its tools as `mcp__brain__*`, and adds a preflight check and a safety-first alpha research workflow.
+**中文** | [English](README.en.md)
+
+> **把 WorldQuant BRAIN 接进 DeepSeek Harness。** 一个 bundle 挂载 BRAIN MCP server，把工具暴露成 `mcp__brain__*`，并附带配置自检和安全优先的 Alpha 研究工作流。
 
 [![npm](https://img.shields.io/npm/v/dsh-worldquant?color=blue)](https://www.npmjs.com/package/dsh-worldquant)
 [![dsh-plugin](https://img.shields.io/badge/topic-dsh--plugin-6f42c1)](https://github.com/topics/dsh-plugin)
 [![license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-DeepSeek Harness is a strong agent runtime for long, tool-heavy research loops. WorldQuant BRAIN is a tool-heavy research platform: datasets, fields, simulation settings, submission checks, correlations, and PnL. This plugin connects the two without writing a new BRAIN client: it uses DSH's official MCP bridge and the BRAIN MCP server you already run.
+DSH 很适合长链路、工具密集的研究循环；BRAIN 正好是这样一个平台：数据集、字段、仿真设置、提交检查、相关性、PnL。这个插件不重写 BRAIN 客户端，而是复用 DSH 官方 MCP bridge，把你已经在跑的 BRAIN MCP server 接进来。
 
-Not affiliated with WorldQuant. BRAIN credentials stay on your machine; this package never sends them anywhere except to the MCP server you configure.
+与 WorldQuant 官方无关。BRAIN 凭据只留在本机；除了你配置的 MCP server，这个包不会把凭据发到任何地方。
 
-## What you get
+## 提供什么
 
-- **`mcp__brain__*` tools** — every tool your BRAIN MCP server publishes appears as a native DSH tool.
-- **`brain_status`** — a local preflight that reports the MCP command and the authentication mode (`env`, `external`, or `missing`), without printing secrets or calling the API.
-- **A workflow, not a toy demo** — the README and prompts below encode the loop that actually matters: explore fields → write an expression → simulate → read checks → compare correlation → only then consider submission.
-- **No build step** — plain ESM JavaScript and a YAML patch. Install from git or npm.
+- **`mcp__brain__*` 工具** —— BRAIN MCP server 发布的每个工具都会成为 DSH 原生工具。
+- **`brain_status`** —— 本地自检：报告 MCP 命令和认证模式（`env`、`external` 或 `missing`），不打印密钥、不调用 API。
+- **一个真正能跑的工作流** —— 探索字段 → 写表达式 → 仿真 → 读检查 → 比相关性 → 最后才考虑提交。
+- **无需构建** —— 纯 ESM JavaScript + YAML patch，git 或 npm 都能直接装。
 
-## Install
+## 安装
 
 ```sh
 dsh plugin --profile web add dsh-worldquant
 ```
 
-Or install straight from GitHub (no build step):
+也可以直接从 GitHub 装（无需构建）：
 
 ```sh
 dsh plugin --profile web add github:bit0620/dsh-worldquant
 ```
 
-## Configure a BRAIN MCP server
+## 配置 BRAIN MCP server
 
-The bundle reads four environment variables at startup:
+bundle 启动时读取这些环境变量：
 
-| Variable | Default | Meaning |
+| 变量 | 默认值 | 含义 |
 | --- | --- | --- |
-| `BRAIN_USERNAME` | — | BRAIN account email |
-| `BRAIN_PASSWORD` | — | BRAIN password |
-| `BRAIN_MCP_COMMAND` | `python` | Executable that starts the MCP server |
-| `BRAIN_MCP_ARGS` | `["-m","wq_mcp"]` | JSON array of arguments |
-| `BRAIN_MCP_SERVER_NAME` | `brain` | Tool namespace (`mcp__brain__*`) |
+| `BRAIN_USERNAME` | — | BRAIN 账号邮箱 |
+| `BRAIN_PASSWORD` | — | BRAIN 密码 |
+| `BRAIN_MCP_COMMAND` | `python` | 启动 MCP server 的可执行文件 |
+| `BRAIN_MCP_ARGS` | `["-m","wq_mcp"]` | JSON 字符串数组 |
+| `BRAIN_MCP_SERVER_NAME` | `brain` | 工具命名空间（`mcp__brain__*`） |
 
-### Option A: `wq-brain-mcp` installed
+### 方式 A：已安装 `wq-brain-mcp`
 
 ```sh
 python -m wq_mcp
 ```
 
-Set the credentials and leave the command/args at their defaults.
+配置好账号密码，命令和参数保持默认即可。
 
-### Option B: your own BRAIN bridge script
+### 方式 B：你自己的 BRAIN bridge 脚本
 
-This is the setup many BRAIN users already have — a Python file that speaks MCP over stdio:
+很多 BRAIN 用户已经有一个通过 stdio 提供 MCP 的 Python 文件：
 
 ```powershell
 $env:BRAIN_MCP_ARGS='["D:\\123\\Documents\\wq\\platform_functions.py"]'
@@ -59,108 +61,108 @@ $env:BRAIN_USERNAME='you@example.com'
 $env:BRAIN_PASSWORD='...'
 ```
 
-Then restart DSH. The namespace is `mcp__brain__*` unless you change `BRAIN_MCP_SERVER_NAME`.
+重启 DSH。命名空间默认是 `mcp__brain__*`。
 
-### Option C: a different MCP server over stdio
+### 方式 C：其他 stdio MCP server
 
 ```powershell
 $env:BRAIN_MCP_COMMAND='uvx'
 $env:BRAIN_MCP_ARGS='["--from","wq-brain-mcp","wq-mcp"]'
 ```
 
-Streamable HTTP is not wired in this bundle; add a second `@deepseek-ai/dsh-mcp-client` row to your profile if your server uses it.
+这个 bundle 暂不包含 Streamable HTTP；如果你的 server 用 HTTP，在 profile 里再加一行 `@deepseek-ai/dsh-mcp-client`。
 
-### External-auth servers
+### 自认证 server
 
-Some local BRAIN bridges store the session/JWT themselves and do not read `BRAIN_USERNAME` / `BRAIN_PASSWORD` from the environment. In that case, set only `BRAIN_MCP_COMMAND` and `BRAIN_MCP_ARGS`, and leave the credential variables unset. `brain_status` reports `authMode: external` and `configured: true`; the MCP server owns authentication.
+有些本地 BRAIN bridge 自己保存 session/JWT，不读环境变量里的 `BRAIN_USERNAME` / `BRAIN_PASSWORD`。这种情况下只设置 `BRAIN_MCP_COMMAND` 和 `BRAIN_MCP_ARGS`，不要设置账号密码。`brain_status` 会报告 `authMode: external` 和 `configured: true`，认证由 MCP server 自己负责。
 
-The defaults (`python -m wq_mcp`) are for a server that expects environment credentials. Pick the setup that matches your bridge.
+默认的 `python -m wq_mcp` 是给“从环境变量读凭据”的 server 用的。按你的 bridge 选对应方式。
 
-## Verify
+## 验证
 
-Ask the agent:
+对 Agent 说：
 
-> Call `brain_status`, then list the BRAIN tools you can see.
+> 调用 `brain_status`，然后列出你能看到的 BRAIN 工具。
 
-A healthy setup returns `configured: true` and a tool list containing `mcp__brain__*`. If the tools are absent, the MCP server failed to start; the DSH log names the `mcp-brain` row and the underlying error.
+配置正常时返回 `configured: true`，工具列表里出现 `mcp__brain__*`。如果工具没出现，说明 MCP server 启动失败；DSH 日志会指出 `mcp-brain` 这一行和具体错误。
 
-### Verified against a live BRAIN account
+### 真实 BRAIN 账号验证
 
-On 2026-11-28, a local stdio BRAIN MCP server was launched through this bundle in a DSH headless profile. `mcp__brain__get_datasets` returned **289 datasets** for USA / TOP3000 / delay 1, including:
+2026-11-28，在 DSH headless profile 里通过本 bundle 启动本地 stdio BRAIN MCP server。`mcp__brain__get_datasets` 返回 USA / TOP3000 / delay 1 的 **289 个数据集**，包括：
 
-- `acquisition_model` — Corporate Acquisition Likelihood Model (coverage 0.9063, 15 fields)
-- `ai_equity_alpha` — AI Equity Alpha Forecasts (coverage 0.9049, 1108 fields)
+- `acquisition_model` — Corporate Acquisition Likelihood Model（coverage 0.9063，15 个字段）
+- `ai_equity_alpha` — AI Equity Alpha Forecasts（coverage 0.9049，1108 个字段）
 
-The run was read-only: no simulation, no submission, no alpha creation. The server authenticated itself; `brain_status` now reports that as `authMode: external`. Details: [docs/verification-2026-11-28.md](docs/verification-2026-11-28.md).
+全程只读：没有仿真、没有提交、没有创建 alpha。server 自己完成认证；`brain_status` 现在会把这种情况报告为 `authMode: external`。详情见 [docs/verification-2026-11-28.md](docs/verification-2026-11-28.md)。
 
-## The research loop
+## 研究循环
 
-### 1. Explore before writing
+### 1. 先探索
 
-> Use the BRAIN tools to list datasets in the USA/TOP3000/delay-1 universe. Rank the top five by field coverage and show the fields with the highest non-zero ratio.
+> 用 BRAIN 工具列出 USA/TOP3000/delay-1 的数据集，按字段覆盖率排序，给出覆盖率最高的五个字段和它们的非零比例。
 
-The agent should call the MCP data tools, not invent field names. Require a table with dataset id, field id, coverage, and update frequency.
+要求 Agent 调用 MCP 工具，而不是编造字段名。输出应包含 dataset id、field id、coverage、更新频率。
 
-### 2. Write one expression at a time
+### 2. 一次只写一个表达式
 
-> Propose three expressions using only the fields above. For each, state the economic intuition in one sentence, the operators used, and the expected turnover range. Do not simulate yet.
+> 只用上面的字段提出三个表达式。每个用一句话说明经济直觉、使用的算子、预期 turnover 区间。先不要仿真。
 
-Keep the proposal step separate from the simulation step. It makes bad ideas cheap to reject.
+把“提想法”和“跑仿真”分开，能低成本否掉坏点子。
 
-### 3. Simulate with explicit settings
+### 3. 明确设置后再仿真
 
-> Simulate expression A with region USA, universe TOP3000, delay 1, decay 0, neutralization INDUSTRY. Report Sharpe, fitness, turnover, margin, and every failed check. Do not submit.
+> 用 USA、TOP3000、delay 1、decay 0、INDUSTRY 中性化仿真表达式 A。报告 Sharpe、fitness、turnover、margin，以及每一个失败检查。不要提交。
 
-The plugin does not add a submit tool of its own. If your MCP server exposes submission, ask the agent to stop before calling it.
+插件本身不提供提交工具。如果你的 MCP server 有提交能力，要求 Agent 在调用前停下来。
 
-### 4. Compare, then decide
+### 4. 对比后再决定
 
-> Compare the new alpha's PnL with my last 20 submitted alphas. Flag any correlation above 0.7 and explain which shared exposure is likely responsible.
+> 把新 Alpha 的 PnL 和我最近提交的 20 个 Alpha 对比。相关性超过 0.7 的标出来，并解释可能共享了什么暴露。
 
-### 5. Gate submission
+### 5. 提交前门禁
 
-Before any submission, require all of the following in the transcript:
+提交前要求 transcript 里同时具备：
 
-- IS Sharpe and fitness above your own thresholds
-- turnover inside the platform limit
-- every submission check passing
-- self-correlation and prod-correlation below your limits
-- a written reason the alpha is not a re-skin of an existing one
+- IS Sharpe 和 fitness 达到你的阈值
+- turnover 在平台限制内
+- 所有 submission check 通过
+- self-correlation 和 prod-correlation 低于你的限制
+- 一段书面理由说明这不是已有 Alpha 的换皮
 
-If any item is missing, the correct action is **do not submit**.
+缺任何一项，正确动作都是 **不要提交**。
 
-## A system prompt that works well
+## 推荐系统提示
 
-Add this to your `AGENTS.md` or the session prompt:
+把这段加进 `AGENTS.md` 或会话提示：
 
 ```text
-You are a BRAIN alpha research assistant.
-- Use only fields returned by the BRAIN tools; never guess a field id.
-- Propose expressions before simulating them.
-- Report every simulation check, including failures.
-- Never call a submit tool without explicit user confirmation in the same turn.
-- After a simulation, compare PnL correlation against the user's existing alphas.
-- Prefer one clear hypothesis per expression over a kitchen-sink formula.
+你是一名 BRAIN Alpha 研究助手。
+- 只使用 BRAIN 工具返回的字段，绝不猜字段 id。
+- 先提出表达式，再仿真。
+- 报告每一个仿真检查，包括失败项。
+- 没有用户在同一轮明确确认，绝不调用提交工具。
+- 仿真后，把 PnL 和用户已有 Alpha 做相关性对比。
+- 一个表达式只验证一个清晰假设，不要堆公式。
 ```
 
-## Why this is a plugin instead of a prompt
+## 为什么做成插件而不是一段提示
 
-A prompt can describe a workflow; it cannot guarantee the tools exist, keep credentials out of the transcript, or make a failed MCP connection visible. The bundle owns those pieces:
+提示可以描述流程，但无法保证工具存在、无法避免凭据进入 transcript、也无法让 MCP 连接失败变得可见。这个 bundle 负责这些：
 
-- the MCP row is versioned with the plugin;
-- `brain_status` diagnoses configuration without leaking secrets;
-- the workflow ships with the plugin and is updated with it;
-- the same package works in the Web UI, headless runs, and eval suites.
+- MCP 配置和插件一起版本化；
+- `brain_status` 在不泄露密钥的前提下诊断配置；
+- 工作流随插件发布、随插件更新；
+- 同一个包在 Web UI、headless 和 eval suite 里都能用。
 
-## Roadmap
+## 路线图
 
-- [ ] Streamable HTTP transport option
-- [ ] Batch-simulation queue with a local ledger
-- [ ] Alpha diff report (expression, settings, metrics, checks)
-- [ ] A `dsh-regress` eval pack for BRAIN workflows (field selection, expression repair, submission gating)
-- [ ] Read-only mode that registers only research tools even if the MCP server exposes submit
+- [ ] Streamable HTTP 传输
+- [ ] 批量仿真队列 + 本地账本
+- [ ] Alpha diff 报告（表达式、设置、指标、检查）
+- [ ] 面向 BRAIN 工作流的 `dsh-regress` eval pack（字段选择、表达式修复、提交门禁）
+- [ ] 只读模式：即使 MCP server 暴露 submit，也只注册研究工具
 
-Issues and PRs welcome. If your BRAIN MCP server uses a different launch shape, open an issue with the command (never the credentials) and we will document it.
+欢迎 issue 和 PR。如果你的 BRAIN MCP server 启动方式不同，提交 issue 时只给命令，不要给凭据。
 
 ## License
 

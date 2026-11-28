@@ -1,7 +1,7 @@
 {
   "name": "dsh-worldquant",
-  "version": "0.1.1",
-  "description": "WorldQuant BRAIN inside DeepSeek Harness: an MCP bridge, preflight checks and a safety-first alpha research workflow.",
+  "version": "0.1.2",
+  "description": "把 WorldQuant BRAIN MCP 接入 DeepSeek Harness（中文优先）：配置自检和只读优先的 Alpha 研究工作流。",
   "type": "module",
   "main": "./index.js",
   "exports": {
@@ -11,7 +11,7 @@
     "index.js",
     "cordis.patch.yml",
     "README.md",
-    "README.zh.md",
+    "README.en.md",
     "LICENSE",
     "docs"
   ],
