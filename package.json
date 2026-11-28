@@ -1,0 +1,44 @@
+{
+  "name": "dsh-worldquant",
+  "version": "0.1.0",
+  "description": "WorldQuant BRAIN inside DeepSeek Harness: an MCP bridge, preflight checks and a safety-first alpha research workflow.",
+  "type": "module",
+  "main": "./index.js",
+  "exports": {
+    ".": "./index.js"
+  },
+  "files": [
+    "index.js",
+    "cordis.patch.yml",
+    "README.md",
+    "README.zh.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20",
+    "dsh": ">=0.2.0 <0.3.0"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "keywords": [
+    "dsh-plugin",
+    "deepseek-harness",
+    "worldquant",
+    "brain",
+    "alpha",
+    "quant",
+    "finance",
+    "mcp"
+  ],
+  "scripts": {
+    "test": "node --test test/status.test.js"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Bit0620/dsh-worldquant.git"
+  }
+}

@@ -1,0 +1,19 @@
+# A DSH bundle may insert any in-box plugin row. This one mounts the official
+# MCP client for a WorldQuant BRAIN MCP server, then dsh-worldquant adds the
+# preflight tool on top.
+- insert:
+    - id: mcp-brain
+      name: '@deepseek-ai/dsh-mcp-client'
+      config:
+        serverName: !!js process.env.BRAIN_MCP_SERVER_NAME ?? 'brain'
+        transport: stdio
+        command: !!js process.env.BRAIN_MCP_COMMAND ?? 'python'
+        args: !!js "process.env.BRAIN_MCP_ARGS ? JSON.parse(process.env.BRAIN_MCP_ARGS) : ['-m', 'wq_mcp']"
+        env:
+          BRAIN_USERNAME: !!js process.env.BRAIN_USERNAME ?? ''
+          BRAIN_PASSWORD: !!js process.env.BRAIN_PASSWORD ?? ''
+        startupTimeoutMs: 20000
+        toolCallTimeoutMs: 120000
+        failOnStartupError: false
+    - id: dsh-worldquant
+      name: dsh-worldquant

@@ -1,0 +1,54 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { apply } from '../index.js'
+
+test('registers brain_status and reports configuration', async () => {
+  let definition
+  apply({ tools: { register(value) { definition = value } } })
+  assert.equal(definition.name, 'brain_status')
+
+  const previous = {
+    username: process.env.BRAIN_USERNAME,
+    password: process.env.BRAIN_PASSWORD,
+    args: process.env.BRAIN_MCP_ARGS,
+    server: process.env.BRAIN_MCP_SERVER_NAME,
+  }
+  try {
+    process.env.BRAIN_USERNAME = 'user@example.com'
+    process.env.BRAIN_PASSWORD = 'secret'
+    process.env.BRAIN_MCP_ARGS = '["-m","wq_mcp"]'
+    process.env.BRAIN_MCP_SERVER_NAME = 'brain'
+    const value = await definition.execute({}, {})
+    assert.equal(value.configured, true)
+    assert.deepEqual(value.mcp.args, ['-m', 'wq_mcp'])
+    assert.deepEqual(value.credentials, { usernameSet: true, passwordSet: true })
+    assert.equal(value.mcp.serverName, 'brain')
+    const rendered = definition.output.render({}, value)
+    assert.match(rendered[0].text, /configured/)
+  } finally {
+    for (const [key, env] of [
+      ['BRAIN_USERNAME', previous.username],
+      ['BRAIN_PASSWORD', previous.password],
+      ['BRAIN_MCP_ARGS', previous.args],
+      ['BRAIN_MCP_SERVER_NAME', previous.server],
+    ]) {
+      if (env === undefined) delete process.env[key]
+      else process.env[key] = env
+    }
+  }
+})
+
+test('reports invalid BRAIN_MCP_ARGS without throwing', async () => {
+  let definition
+  apply({ tools: { register(value) { definition = value } } })
+  const previous = process.env.BRAIN_MCP_ARGS
+  try {
+    process.env.BRAIN_MCP_ARGS = 'not-json'
+    const value = await definition.execute({}, {})
+    assert.equal(value.configured, false)
+    assert.match(value.mcp.args[0], /invalid BRAIN_MCP_ARGS/)
+  } finally {
+    if (previous === undefined) delete process.env.BRAIN_MCP_ARGS
+    else process.env.BRAIN_MCP_ARGS = previous
+  }
+})
