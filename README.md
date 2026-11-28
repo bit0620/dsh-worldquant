@@ -13,7 +13,7 @@ Not affiliated with WorldQuant. BRAIN credentials stay on your machine; this pac
 ## What you get
 
 - **`mcp__brain__*` tools** — every tool your BRAIN MCP server publishes appears as a native DSH tool.
-- **`brain_status`** — a local preflight that reports whether credentials and the MCP command are set, without printing secrets or calling the API.
+- **`brain_status`** — a local preflight that reports the MCP command and the authentication mode (`env`, `external`, or `missing`), without printing secrets or calling the API.
 - **A workflow, not a toy demo** — the README and prompts below encode the loop that actually matters: explore fields → write an expression → simulate → read checks → compare correlation → only then consider submission.
 - **No build step** — plain ESM JavaScript and a YAML patch. Install from git or npm.
 
@@ -70,6 +70,12 @@ $env:BRAIN_MCP_ARGS='["--from","wq-brain-mcp","wq-mcp"]'
 
 Streamable HTTP is not wired in this bundle; add a second `@deepseek-ai/dsh-mcp-client` row to your profile if your server uses it.
 
+### External-auth servers
+
+Some local BRAIN bridges store the session/JWT themselves and do not read `BRAIN_USERNAME` / `BRAIN_PASSWORD` from the environment. In that case, set only `BRAIN_MCP_COMMAND` and `BRAIN_MCP_ARGS`, and leave the credential variables unset. `brain_status` reports `authMode: external` and `configured: true`; the MCP server owns authentication.
+
+The defaults (`python -m wq_mcp`) are for a server that expects environment credentials. Pick the setup that matches your bridge.
+
 ## Verify
 
 Ask the agent:
@@ -77,6 +83,15 @@ Ask the agent:
 > Call `brain_status`, then list the BRAIN tools you can see.
 
 A healthy setup returns `configured: true` and a tool list containing `mcp__brain__*`. If the tools are absent, the MCP server failed to start; the DSH log names the `mcp-brain` row and the underlying error.
+
+### Verified against a live BRAIN account
+
+On 2026-11-28, a local stdio BRAIN MCP server was launched through this bundle in a DSH headless profile. `mcp__brain__get_datasets` returned **289 datasets** for USA / TOP3000 / delay 1, including:
+
+- `acquisition_model` — Corporate Acquisition Likelihood Model (coverage 0.9063, 15 fields)
+- `ai_equity_alpha` — AI Equity Alpha Forecasts (coverage 0.9049, 1108 fields)
+
+The run was read-only: no simulation, no submission, no alpha creation. The server authenticated itself; `brain_status` now reports that as `authMode: external`. Details: [docs/verification-2026-11-28.md](docs/verification-2026-11-28.md).
 
 ## The research loop
 

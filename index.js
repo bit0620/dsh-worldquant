@@ -27,6 +27,10 @@ export function apply(ctx) {
         additionalProperties: false,
         properties: {
           configured: { type: 'boolean' },
+          authMode: {
+            type: 'string',
+            enum: ['env', 'external', 'missing'],
+          },
           credentials: {
             type: 'object',
             additionalProperties: false,
@@ -49,7 +53,7 @@ export function apply(ctx) {
           },
           next: { type: 'array', items: { type: 'string' } },
         },
-        required: ['configured', 'credentials', 'mcp', 'next'],
+        required: ['configured', 'authMode', 'credentials', 'mcp', 'next'],
       },
       render: (_args, value) => [{ type: 'text', text: renderStatus(value) }],
     },
@@ -74,9 +78,16 @@ export function apply(ctx) {
         }
       }
 
+      const customServer = Boolean(process.env.BRAIN_MCP_COMMAND || process.env.BRAIN_MCP_ARGS)
+      const authMode = usernameSet && passwordSet ? 'env' : customServer ? 'external' : 'missing'
+      const configured = argsValid && authMode !== 'missing'
+
       const next = []
-      if (!usernameSet || !passwordSet) {
-        next.push('Set BRAIN_USERNAME and BRAIN_PASSWORD in the environment or profile .env.')
+      if (authMode === 'missing') {
+        next.push('Set BRAIN_USERNAME and BRAIN_PASSWORD, or configure a self-authenticating server with BRAIN_MCP_COMMAND/BRAIN_MCP_ARGS.')
+      }
+      if (authMode === 'external') {
+        next.push('External-auth server: the MCP process owns authentication; missing BRAIN_USERNAME/BRAIN_PASSWORD is expected.')
       }
       if (!argsValid) {
         next.push('Fix BRAIN_MCP_ARGS: it must be a JSON array of strings, e.g. ["-m","wq_mcp"].')
@@ -85,7 +96,8 @@ export function apply(ctx) {
       next.push('Run a read-only query first (datasets/fields), then simulate; never auto-submit an alpha.')
 
       return {
-        configured: usernameSet && passwordSet && argsValid,
+        configured,
+        authMode,
         credentials: { usernameSet, passwordSet },
         mcp: { serverName, transport: 'stdio', command, args },
         next,
@@ -95,8 +107,14 @@ export function apply(ctx) {
 }
 
 function renderStatus(value) {
+  const auth = value.authMode === 'env'
+    ? 'environment credentials'
+    : value.authMode === 'external'
+      ? 'external server (the MCP process owns authentication)'
+      : 'missing'
   const lines = [
     `dsh-worldquant: ${value.configured ? 'configured' : 'incomplete'}`,
+    `auth: ${auth}`,
     `credentials: username ${value.credentials.usernameSet ? 'set' : 'missing'}, password ${value.credentials.passwordSet ? 'set' : 'missing'}`,
     `mcp: server "${value.mcp.serverName}" via ${value.mcp.command} ${value.mcp.args.join(' ')}`,
   ]

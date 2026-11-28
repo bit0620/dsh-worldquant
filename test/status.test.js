@@ -20,11 +20,13 @@ test('registers brain_status and reports configuration', async () => {
     process.env.BRAIN_MCP_SERVER_NAME = 'brain'
     const value = await definition.execute({}, {})
     assert.equal(value.configured, true)
+    assert.equal(value.authMode, 'env')
     assert.deepEqual(value.mcp.args, ['-m', 'wq_mcp'])
     assert.deepEqual(value.credentials, { usernameSet: true, passwordSet: true })
     assert.equal(value.mcp.serverName, 'brain')
     const rendered = definition.output.render({}, value)
     assert.match(rendered[0].text, /configured/)
+    assert.match(rendered[0].text, /environment credentials/)
   } finally {
     for (const [key, env] of [
       ['BRAIN_USERNAME', previous.username],
@@ -50,5 +52,38 @@ test('reports invalid BRAIN_MCP_ARGS without throwing', async () => {
   } finally {
     if (previous === undefined) delete process.env.BRAIN_MCP_ARGS
     else process.env.BRAIN_MCP_ARGS = previous
+  }
+})
+
+test('recognizes an external-auth MCP server without env credentials', async () => {
+  let definition
+  apply({ tools: { register(value) { definition = value } } })
+  const previous = {
+    username: process.env.BRAIN_USERNAME,
+    password: process.env.BRAIN_PASSWORD,
+    command: process.env.BRAIN_MCP_COMMAND,
+    args: process.env.BRAIN_MCP_ARGS,
+  }
+  try {
+    delete process.env.BRAIN_USERNAME
+    delete process.env.BRAIN_PASSWORD
+    process.env.BRAIN_MCP_COMMAND = 'python'
+    process.env.BRAIN_MCP_ARGS = '["D:/123/Documents/wq/platform_functions.py"]'
+    const value = await definition.execute({}, {})
+    assert.equal(value.configured, true)
+    assert.equal(value.authMode, 'external')
+    assert.deepEqual(value.mcp.args, ['D:/123/Documents/wq/platform_functions.py'])
+    const rendered = definition.output.render({}, value)
+    assert.match(rendered[0].text, /external server/)
+  } finally {
+    for (const [key, env] of [
+      ['BRAIN_USERNAME', previous.username],
+      ['BRAIN_PASSWORD', previous.password],
+      ['BRAIN_MCP_COMMAND', previous.command],
+      ['BRAIN_MCP_ARGS', previous.args],
+    ]) {
+      if (env === undefined) delete process.env[key]
+      else process.env[key] = env
+    }
   }
 })

@@ -13,7 +13,7 @@ DSH 很适合长链路、工具密集的研究循环；BRAIN 正好是这样一�
 ## 提供什么
 
 - **`mcp__brain__*` 工具** —— BRAIN MCP server 发布的每个工具都会成为 DSH 原生工具。
-- **`brain_status`** —— 本地自检：凭据和 MCP 命令是否配置好，不打印密钥、不调用 API。
+- **`brain_status`** —— 本地自检：报告 MCP 命令和认证模式（`env`、`external` 或 `missing`），不打印密钥、不调用 API。
 - **一个真正能跑的工作流** —— 探索字段 → 写表达式 → 仿真 → 读检查 → 比相关性 → 最后才考虑提交。
 - **无需构建** —— 纯 ESM JavaScript + YAML patch，git 或 npm 都能直接装。
 
@@ -70,6 +70,12 @@ $env:BRAIN_MCP_ARGS='["--from","wq-brain-mcp","wq-mcp"]'
 
 这个 bundle 暂不包含 Streamable HTTP；如果你的 server 用 HTTP，在 profile 里再加一行 `@deepseek-ai/dsh-mcp-client`。
 
+### 自认证 server
+
+有些本地 BRAIN bridge 自己保存 session/JWT，不读环境变量里的 `BRAIN_USERNAME` / `BRAIN_PASSWORD`。这种情况下只设置 `BRAIN_MCP_COMMAND` 和 `BRAIN_MCP_ARGS`，不要设置账号密码。`brain_status` 会报告 `authMode: external` 和 `configured: true`，认证由 MCP server 自己负责。
+
+默认的 `python -m wq_mcp` 是给“从环境变量读凭据”的 server 用的。按你的 bridge 选对应方式。
+
 ## 验证
 
 对 Agent 说：
@@ -77,6 +83,15 @@ $env:BRAIN_MCP_ARGS='["--from","wq-brain-mcp","wq-mcp"]'
 > 调用 `brain_status`，然后列出你能看到的 BRAIN 工具。
 
 配置正常时返回 `configured: true`，工具列表里出现 `mcp__brain__*`。如果工具没出现，说明 MCP server 启动失败；DSH 日志会指出 `mcp-brain` 这一行和具体错误。
+
+### 真实 BRAIN 账号验证
+
+2026-11-28，在 DSH headless profile 里通过本 bundle 启动本地 stdio BRAIN MCP server。`mcp__brain__get_datasets` 返回 USA / TOP3000 / delay 1 的 **289 个数据集**，包括：
+
+- `acquisition_model` — Corporate Acquisition Likelihood Model（coverage 0.9063，15 个字段）
+- `ai_equity_alpha` — AI Equity Alpha Forecasts（coverage 0.9049，1108 个字段）
+
+全程只读：没有仿真、没有提交、没有创建 alpha。server 自己完成认证；`brain_status` 现在会把这种情况报告为 `authMode: external`。详情见 [docs/verification-2026-11-28.md](docs/verification-2026-11-28.md)。
 
 ## 研究循环
 
