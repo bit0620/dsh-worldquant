@@ -164,6 +164,12 @@ $env:BRAIN_MCP_ARGS='["--from","wq-brain-mcp","wq-mcp"]'
 
 欢迎 issue 和 PR。如果你的 BRAIN MCP server 启动方式不同，提交 issue 时只给命令，不要给凭据。
 
+## 相关项目 / Related
+
+- [dsh-regress](https://github.com/bit0620/dsh-regress) — DSH Agent 的回归评测与 baseline 门禁。
+- [dsh-benchmark](https://github.com/bit0620/dsh-benchmark) — 公开、可复现的 DSH Agent 基准。
+- [dsh-reading-inbox](https://github.com/bit0620/dsh-reading-inbox) — 网页剪藏与阅读收件箱插件。
+
 ## License
 
 MIT © 2026 Bit0620

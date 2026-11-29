@@ -164,6 +164,12 @@ A prompt can describe a workflow; it cannot guarantee the tools exist, keep cred
 
 Issues and PRs welcome. If your BRAIN MCP server uses a different launch shape, open an issue with the command (never the credentials) and we will document it.
 
+## Related
+
+- [dsh-regress](https://github.com/bit0620/dsh-regress) — regression testing and baseline gates for DSH agents.
+- [dsh-benchmark](https://github.com/bit0620/dsh-benchmark) — an open, reproducible DSH agent benchmark.
+- [dsh-reading-inbox](https://github.com/bit0620/dsh-reading-inbox) — a read-later inbox and web clipper plugin.
+
 ## License
 
 MIT © 2026 Bit0620
