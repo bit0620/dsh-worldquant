@@ -68,11 +68,11 @@ test('recognizes an external-auth MCP server without env credentials', async () 
     delete process.env.BRAIN_USERNAME
     delete process.env.BRAIN_PASSWORD
     process.env.BRAIN_MCP_COMMAND = 'python'
-    process.env.BRAIN_MCP_ARGS = '["D:/123/Documents/wq/platform_functions.py"]'
+    process.env.BRAIN_MCP_ARGS = '["D:/work/brain-mcp.py"]'
     const value = await definition.execute({}, {})
     assert.equal(value.configured, true)
     assert.equal(value.authMode, 'external')
-    assert.deepEqual(value.mcp.args, ['D:/123/Documents/wq/platform_functions.py'])
+    assert.deepEqual(value.mcp.args, ['D:/work/brain-mcp.py'])
     const rendered = definition.output.render({}, value)
     assert.match(rendered[0].text, /external server/)
   } finally {

@@ -56,7 +56,7 @@ Set the credentials and leave the command/args at their defaults.
 This is the setup many BRAIN users already have — a Python file that speaks MCP over stdio:
 
 ```powershell
-$env:BRAIN_MCP_ARGS='["D:\\123\\Documents\\wq\\platform_functions.py"]'
+$env:BRAIN_MCP_ARGS='["C:\\tools\\brain-mcp.py"]'
 $env:BRAIN_USERNAME='you@example.com'
 $env:BRAIN_PASSWORD='...'
 ```

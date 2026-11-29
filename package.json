@@ -1,6 +1,6 @@
 {
   "name": "dsh-worldquant",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "把 WorldQuant BRAIN MCP 接入 DeepSeek Harness（中文优先）：配置自检和只读优先的 Alpha 研究工作流。",
   "type": "module",
   "main": "./index.js",

@@ -56,7 +56,7 @@ python -m wq_mcp
 很多 BRAIN 用户已经有一个通过 stdio 提供 MCP 的 Python 文件：
 
 ```powershell
-$env:BRAIN_MCP_ARGS='["D:\\123\\Documents\\wq\\platform_functions.py"]'
+$env:BRAIN_MCP_ARGS='["C:\\tools\\brain-mcp.py"]'
 $env:BRAIN_USERNAME='you@example.com'
 $env:BRAIN_PASSWORD='...'
 ```
