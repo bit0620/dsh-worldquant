@@ -122,3 +122,17 @@ test('reports missing auth when nothing is configured', async () => {
     }
   }
 })
+test('reports a non-array BRAIN_MCP_ARGS as invalid', async () => {
+  let definition
+  apply({ tools: { register(value) { definition = value } } })
+  const previous = process.env.BRAIN_MCP_ARGS
+  try {
+    process.env.BRAIN_MCP_ARGS = '{"not":"an array"}'
+    const value = await definition.execute({}, {})
+    assert.equal(value.configured, false)
+    assert.match(value.mcp.args[0], /invalid BRAIN_MCP_ARGS/)
+  } finally {
+    if (previous === undefined) delete process.env.BRAIN_MCP_ARGS
+    else process.env.BRAIN_MCP_ARGS = previous
+  }
+})
