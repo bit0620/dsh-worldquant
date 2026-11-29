@@ -13,7 +13,7 @@ Use GitHub's private vulnerability reporting: open the repository's **Security**
 ## Credentials / 凭据
 
 - `BRAIN_USERNAME` / `BRAIN_PASSWORD` are read from the environment and passed only to the MCP server you configure. The plugin does not print them.
-- `brain_status` reports whether credentials are set, never their values.
+- `brain_status` reports whether credentials are set, never their values. Values after `--token` / `--api-key` and `*_TOKEN=`-style arguments are redacted, and a malformed `BRAIN_MCP_ARGS` is never echoed. / `brain_status` 只报告凭据是否设置，并遮蔽 `--token`、`--api-key`、`*_TOKEN=` 等参数值；非法 `BRAIN_MCP_ARGS` 也不会回显。
 - Never commit `.env`, credentials, JWTs, session cookies, or machine-specific paths. If a secret is exposed, rotate it in your BRAIN account and the MCP server configuration.
 - 凭据只从环境变量读取，只传给你配置的 MCP server；`brain_status` 只报告是否设置，不打印值。不要把 `.env`、凭据、JWT、session cookie 或机器路径提交到仓库。若泄露，先在 BRAIN 账号和 MCP 配置里轮换。
 
