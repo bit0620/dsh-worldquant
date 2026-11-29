@@ -87,6 +87,17 @@ Ask the agent:
 
 A healthy setup returns `configured: true` and a tool list containing `mcp__brain__*`. If the tools are absent, the MCP server failed to start; the DSH log names the `mcp-brain` row and the underlying error.
 
+Typical output with environment credentials:
+
+```
+dsh-worldquant: configured / 已配置
+auth: environment credentials / 环境变量凭据
+credentials: username set / 已设置, password set / 已设置
+mcp: server "brain" via python -m wq_mcp
+- Call the mcp__brain__* tools after starting a session; if they are absent, check the mcp-brain row in the harness log.
+- Start with read-only queries (datasets/fields) before simulating; never auto-submit an alpha.
+```
+
 ### Verified against a live BRAIN account
 
 On 2026-11-28, a local stdio BRAIN MCP server was launched through this bundle in a DSH headless profile. `mcp__brain__get_datasets` returned **289 datasets** for USA / TOP3000 / delay 1, including:

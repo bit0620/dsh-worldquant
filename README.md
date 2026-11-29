@@ -87,6 +87,17 @@ $env:BRAIN_MCP_ARGS='["--from","wq-brain-mcp","wq-mcp"]'
 
 配置正常时返回 `configured: true`，工具列表里出现 `mcp__brain__*`。如果工具没出现，说明 MCP server 启动失败；DSH 日志会指出 `mcp-brain` 这一行和具体错误。
 
+环境变量认证的典型输出：
+
+```
+dsh-worldquant: configured / 已配置
+auth: environment credentials / 环境变量凭据
+credentials: username set / 已设置, password set / 已设置
+mcp: server "brain" via python -m wq_mcp
+- 启动会话后调用 mcp__brain__* 工具；如果不存在，检查 harness 日志里的 mcp-brain。
+- 先跑只读查询（datasets/fields），再仿真；绝不自动提交 alpha。
+```
+
 ### 真实 BRAIN 账号验证
 
 2026-11-28，在 DSH headless profile 里通过本 bundle 启动本地 stdio BRAIN MCP server。`mcp__brain__get_datasets` 返回 USA / TOP3000 / delay 1 的 **289 个数据集**，包括：
