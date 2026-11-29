@@ -84,16 +84,16 @@ export function apply(ctx) {
 
       const next = []
       if (authMode === 'missing') {
-        next.push('Set BRAIN_USERNAME and BRAIN_PASSWORD, or configure a self-authenticating server with BRAIN_MCP_COMMAND/BRAIN_MCP_ARGS.')
+        next.push('设置 BRAIN_USERNAME 和 BRAIN_PASSWORD，或配置自认证的 BRAIN_MCP_COMMAND/BRAIN_MCP_ARGS。')
       }
       if (authMode === 'external') {
-        next.push('External-auth server: the MCP process owns authentication; missing BRAIN_USERNAME/BRAIN_PASSWORD is expected.')
+        next.push('外部认证 server：MCP 进程负责认证，缺少 BRAIN_USERNAME/BRAIN_PASSWORD 是预期行为。')
       }
       if (!argsValid) {
-        next.push('Fix BRAIN_MCP_ARGS: it must be a JSON array of strings, e.g. ["-m","wq_mcp"].')
+        next.push('修正 BRAIN_MCP_ARGS：必须是 JSON 字符串数组，例如 ["-m","wq_mcp"]。')
       }
-      next.push(`Start a session and call mcp__${serverName}__* tools; if they are absent, check the harness log for mcp-brain.`)
-      next.push('Run a read-only query first (datasets/fields), then simulate; never auto-submit an alpha.')
+      next.push(`启动会话后调用 mcp__${serverName}__* 工具；如果不存在，检查 harness 日志里的 mcp-brain。`)
+      next.push('先跑只读查询（datasets/fields），再仿真；绝不自动提交 alpha。')
 
       return {
         configured,
@@ -108,14 +108,14 @@ export function apply(ctx) {
 
 function renderStatus(value) {
   const auth = value.authMode === 'env'
-    ? 'environment credentials'
+    ? 'environment credentials / 环境变量凭据'
     : value.authMode === 'external'
-      ? 'external server (the MCP process owns authentication)'
-      : 'missing'
+      ? 'external server (the MCP process owns authentication) / 外部 server 自认证'
+      : 'missing / 缺失'
   const lines = [
-    `dsh-worldquant: ${value.configured ? 'configured' : 'incomplete'}`,
+    `dsh-worldquant: ${value.configured ? 'configured / 已配置' : 'incomplete / 未配置完整'}`,
     `auth: ${auth}`,
-    `credentials: username ${value.credentials.usernameSet ? 'set' : 'missing'}, password ${value.credentials.passwordSet ? 'set' : 'missing'}`,
+    `credentials: username ${value.credentials.usernameSet ? 'set / 已设置' : 'missing / 未设置'}, password ${value.credentials.passwordSet ? 'set / 已设置' : 'missing / 未设置'}`,
     `mcp: server "${value.mcp.serverName}" via ${value.mcp.command} ${value.mcp.args.join(' ')}`,
   ]
   for (const step of value.next) lines.push(`- ${step}`)

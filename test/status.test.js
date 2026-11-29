@@ -26,7 +26,9 @@ test('registers brain_status and reports configuration', async () => {
     assert.equal(value.mcp.serverName, 'brain')
     const rendered = definition.output.render({}, value)
     assert.match(rendered[0].text, /configured/)
+    assert.match(rendered[0].text, /已配置/)
     assert.match(rendered[0].text, /environment credentials/)
+    assert.match(rendered[0].text, /环境变量凭据/)
   } finally {
     for (const [key, env] of [
       ['BRAIN_USERNAME', previous.username],
@@ -75,6 +77,7 @@ test('recognizes an external-auth MCP server without env credentials', async () 
     assert.deepEqual(value.mcp.args, ['D:/work/brain-mcp.py'])
     const rendered = definition.output.render({}, value)
     assert.match(rendered[0].text, /external server/)
+    assert.match(rendered[0].text, /外部 server/)
   } finally {
     for (const [key, env] of [
       ['BRAIN_USERNAME', previous.username],
