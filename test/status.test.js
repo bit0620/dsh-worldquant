@@ -136,3 +136,33 @@ test('reports a non-array BRAIN_MCP_ARGS as invalid', async () => {
     else process.env.BRAIN_MCP_ARGS = previous
   }
 })
+
+test('reports missing auth when only one credential is set', async () => {
+  let definition
+  apply({ tools: { register(value) { definition = value } } })
+  const previous = {
+    username: process.env.BRAIN_USERNAME,
+    password: process.env.BRAIN_PASSWORD,
+    command: process.env.BRAIN_MCP_COMMAND,
+    args: process.env.BRAIN_MCP_ARGS,
+  }
+  try {
+    process.env.BRAIN_USERNAME = 'user@example.com'
+    delete process.env.BRAIN_PASSWORD
+    delete process.env.BRAIN_MCP_COMMAND
+    delete process.env.BRAIN_MCP_ARGS
+    const value = await definition.execute({}, {})
+    assert.equal(value.authMode, 'missing')
+    assert.deepEqual(value.credentials, { usernameSet: true, passwordSet: false })
+  } finally {
+    for (const [key, env] of [
+      ['BRAIN_USERNAME', previous.username],
+      ['BRAIN_PASSWORD', previous.password],
+      ['BRAIN_MCP_COMMAND', previous.command],
+      ['BRAIN_MCP_ARGS', previous.args],
+    ]) {
+      if (env === undefined) delete process.env[key]
+      else process.env[key] = env
+    }
+  }
+})
