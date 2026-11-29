@@ -90,3 +90,35 @@ test('recognizes an external-auth MCP server without env credentials', async () 
     }
   }
 })
+
+test('reports missing auth when nothing is configured', async () => {
+  let definition
+  apply({ tools: { register(value) { definition = value } } })
+  const previous = {
+    username: process.env.BRAIN_USERNAME,
+    password: process.env.BRAIN_PASSWORD,
+    command: process.env.BRAIN_MCP_COMMAND,
+    args: process.env.BRAIN_MCP_ARGS,
+  }
+  try {
+    delete process.env.BRAIN_USERNAME
+    delete process.env.BRAIN_PASSWORD
+    delete process.env.BRAIN_MCP_COMMAND
+    delete process.env.BRAIN_MCP_ARGS
+    const value = await definition.execute({}, {})
+    assert.equal(value.configured, false)
+    assert.equal(value.authMode, 'missing')
+    const rendered = definition.output.render({}, value)
+    assert.match(rendered[0].text, /missing/)
+  } finally {
+    for (const [key, env] of [
+      ['BRAIN_USERNAME', previous.username],
+      ['BRAIN_PASSWORD', previous.password],
+      ['BRAIN_MCP_COMMAND', previous.command],
+      ['BRAIN_MCP_ARGS', previous.args],
+    ]) {
+      if (env === undefined) delete process.env[key]
+      else process.env[key] = env
+    }
+  }
+})
