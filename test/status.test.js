@@ -190,6 +190,20 @@ test('redacts secret-looking MCP arguments', async () => {
   }
 })
 
+test('does not redact non-sensitive MCP arguments', async () => {
+  let definition
+  apply({ tools: { register(value) { definition = value } } })
+  const previous = process.env.BRAIN_MCP_ARGS
+  try {
+    process.env.BRAIN_MCP_ARGS = '["--author","alice","--keyboard","us","--model","wq"]'
+    const value = await definition.execute({}, {})
+    assert.deepEqual(value.mcp.args, ['--author', 'alice', '--keyboard', 'us', '--model', 'wq'])
+  } finally {
+    if (previous === undefined) delete process.env.BRAIN_MCP_ARGS
+    else process.env.BRAIN_MCP_ARGS = previous
+  }
+})
+
 test('does not echo a malformed BRAIN_MCP_ARGS value', async () => {
   let definition
   apply({ tools: { register(value) { definition = value } } })
