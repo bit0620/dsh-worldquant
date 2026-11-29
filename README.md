@@ -16,7 +16,7 @@ DSH 很适合长链路、工具密集的研究循环；BRAIN 正好是这样一�
 ## 提供什么
 
 - **`mcp__brain__*` 工具** —— BRAIN MCP server 发布的每个工具都会成为 DSH 原生工具。
-- **`brain_status`** —— 本地自检：报告 MCP 命令和认证模式（`env`、`external` 或 `missing`），不打印密钥、不调用 API。
+- **`brain_status`** —— 本地自检：报告 MCP 命令和认证模式（`env`、`external` 或 `missing`），不打印密钥、不调用 API；参数里的 `--token`、`--api-key`、`*_TOKEN=` 等会显示为 `<redacted>`。
 - **一个真正能跑的工作流** —— 探索字段 → 写表达式 → 仿真 → 读检查 → 比相关性 → 最后才考虑提交。
 - **无需构建** —— 纯 ESM JavaScript + YAML patch，git 或 npm 都能直接装。
 

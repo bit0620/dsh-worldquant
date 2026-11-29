@@ -167,6 +167,46 @@ test('reports missing auth when only one credential is set', async () => {
   }
 })
 
+test('redacts secret-looking MCP arguments', async () => {
+  let definition
+  apply({ tools: { register(value) { definition = value } } })
+  const previous = process.env.BRAIN_MCP_ARGS
+  try {
+    process.env.BRAIN_MCP_ARGS = '["--token","abc123","--api-key=xyz789","API_TOKEN=env-secret","-m","wq_mcp"]'
+    const value = await definition.execute({}, {})
+    assert.deepEqual(value.mcp.args, [
+      '--token',
+      '<redacted>',
+      '--api-key=<redacted>',
+      'API_TOKEN=<redacted>',
+      '-m',
+      'wq_mcp',
+    ])
+    const rendered = definition.output.render({}, value)
+    assert.doesNotMatch(rendered[0].text, /abc123|xyz789|env-secret/)
+  } finally {
+    if (previous === undefined) delete process.env.BRAIN_MCP_ARGS
+    else process.env.BRAIN_MCP_ARGS = previous
+  }
+})
+
+test('does not echo a malformed BRAIN_MCP_ARGS value', async () => {
+  let definition
+  apply({ tools: { register(value) { definition = value } } })
+  const previous = process.env.BRAIN_MCP_ARGS
+  try {
+    process.env.BRAIN_MCP_ARGS = 'token=supersecret'
+    const value = await definition.execute({}, {})
+    assert.equal(value.configured, false)
+    assert.deepEqual(value.mcp.args, ['<invalid BRAIN_MCP_ARGS>'])
+    const rendered = definition.output.render({}, value)
+    assert.doesNotMatch(rendered[0].text, /supersecret/)
+  } finally {
+    if (previous === undefined) delete process.env.BRAIN_MCP_ARGS
+    else process.env.BRAIN_MCP_ARGS = previous
+  }
+})
+
 test('honors a custom BRAIN_MCP_SERVER_NAME', async () => {
   let definition
   apply({ tools: { register(value) { definition = value } } })

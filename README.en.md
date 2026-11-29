@@ -16,7 +16,7 @@ Not affiliated with WorldQuant. BRAIN credentials stay on your machine; this pac
 ## What you get
 
 - **`mcp__brain__*` tools** — every tool your BRAIN MCP server publishes appears as a native DSH tool.
-- **`brain_status`** — a local preflight that reports the MCP command and the authentication mode (`env`, `external`, or `missing`), without printing secrets or calling the API.
+- **`brain_status`** — a local preflight that reports the MCP command and the authentication mode (`env`, `external`, or `missing`), without printing secrets or calling the API; `--token`, `--api-key`, `*_TOKEN=` and similar arguments render as `<redacted>`.
 - **A workflow, not a toy demo** — the README and prompts below encode the loop that actually matters: explore fields → write an expression → simulate → read checks → compare correlation → only then consider submission.
 - **No build step** — plain ESM JavaScript and a YAML patch. Install from git or npm.
 

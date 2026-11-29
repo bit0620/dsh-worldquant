@@ -72,9 +72,11 @@ export function apply(ctx) {
             throw new Error('expected a JSON array of strings')
           }
           args = parsed
-        } catch (error) {
+        } catch {
           argsValid = false
-          args = [`<invalid BRAIN_MCP_ARGS: ${error.message}>`]
+          // Do not echo the raw value: JSON.parse messages can quote the input,
+          // and BRAIN_MCP_ARGS may carry a token.
+          args = ['<invalid BRAIN_MCP_ARGS>']
         }
       }
 
@@ -99,11 +101,40 @@ export function apply(ctx) {
         configured,
         authMode,
         credentials: { usernameSet, passwordSet },
-        mcp: { serverName, transport: 'stdio', command, args },
+        mcp: { serverName, transport: 'stdio', command, args: redactArgs(args) },
         next,
       }
     },
   })
+}
+
+function redactArgs(args) {
+  const redacted = []
+  let redactNext = false
+  for (const arg of args) {
+    if (redactNext) {
+      redacted.push('<redacted>')
+      redactNext = false
+      continue
+    }
+    const equals = arg.indexOf('=')
+    if (equals > 0 && isSensitiveName(arg.slice(0, equals))) {
+      redacted.push(`${arg.slice(0, equals)}=<redacted>`)
+      continue
+    }
+    if (isSensitiveName(arg)) {
+      redacted.push(arg)
+      redactNext = true
+      continue
+    }
+    redacted.push(arg)
+  }
+  return redacted
+}
+
+function isSensitiveName(value) {
+  const name = value.replace(/^--?/, '').toLowerCase()
+  return /(?:^|[-_])(?:token|apikey|api[-_]key|secret|password|passwd|auth|access[-_]?key)$/.test(name)
 }
 
 function renderStatus(value) {
