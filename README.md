@@ -98,6 +98,15 @@ mcp: server "brain" via python -m wq_mcp
 - 先跑只读查询（datasets/fields），再仿真；绝不自动提交 alpha。
 ```
 
+### 常见问题
+
+| 现象 | 先检查 |
+| --- | --- |
+| 工具列表里没有 `mcp__brain__*` | DSH 日志里的 `mcp-brain` 行；`BRAIN_MCP_COMMAND` 能否单独启动；`BRAIN_MCP_ARGS` 是否是 JSON 字符串数组 |
+| `brain_status` 报 `authMode: missing` | 是否只设置了用户名或只设置了密码；外部认证 server 需要设置 `BRAIN_MCP_COMMAND`/`ARGS` |
+| `brain_status` 报 `invalid BRAIN_MCP_ARGS` | 值必须是 JSON 数组，如 `["-m","wq_mcp"]`，不是命令行字符串 |
+| 查询超时 | `toolCallTimeoutMs` 默认 120s；先在 DSH 里跑一个只读 datasets 查询，不要直接仿真 |
+
 ### 真实 BRAIN 账号验证
 
 2026-11-28，在 DSH headless profile 里通过本 bundle 启动本地 stdio BRAIN MCP server。`mcp__brain__get_datasets` 返回 USA / TOP3000 / delay 1 的 **289 个数据集**，包括：

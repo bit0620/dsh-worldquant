@@ -98,6 +98,15 @@ mcp: server "brain" via python -m wq_mcp
 - Start with read-only queries (datasets/fields) before simulating; never auto-submit an alpha.
 ```
 
+### Troubleshooting
+
+| Symptom | Check first |
+| --- | --- |
+| No `mcp__brain__*` tools | The `mcp-brain` row in the DSH log; whether `BRAIN_MCP_COMMAND` starts on its own; whether `BRAIN_MCP_ARGS` is a JSON array of strings |
+| `brain_status` says `authMode: missing` | Whether only one of username/password is set; external-auth servers need `BRAIN_MCP_COMMAND`/`ARGS` |
+| `brain_status` says `invalid BRAIN_MCP_ARGS` | The value must be a JSON array such as `["-m","wq_mcp"]`, not a command-line string |
+| Queries time out | `toolCallTimeoutMs` defaults to 120s; run a read-only datasets query first rather than a simulation |
+
 ### Verified against a live BRAIN account
 
 On 2026-11-28, a local stdio BRAIN MCP server was launched through this bundle in a DSH headless profile. `mcp__brain__get_datasets` returned **289 datasets** for USA / TOP3000 / delay 1, including:
