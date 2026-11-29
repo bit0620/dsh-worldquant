@@ -166,3 +166,17 @@ test('reports missing auth when only one credential is set', async () => {
     }
   }
 })
+
+test('honors a custom BRAIN_MCP_SERVER_NAME', async () => {
+  let definition
+  apply({ tools: { register(value) { definition = value } } })
+  const previous = process.env.BRAIN_MCP_SERVER_NAME
+  try {
+    process.env.BRAIN_MCP_SERVER_NAME = 'brain-prod'
+    const value = await definition.execute({}, {})
+    assert.equal(value.mcp.serverName, 'brain-prod')
+  } finally {
+    if (previous === undefined) delete process.env.BRAIN_MCP_SERVER_NAME
+    else process.env.BRAIN_MCP_SERVER_NAME = previous
+  }
+})
