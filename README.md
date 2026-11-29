@@ -5,6 +5,7 @@
 > **把 WorldQuant BRAIN 接进 DeepSeek Harness。** 一个 bundle 挂载 BRAIN MCP server，把工具暴露成 `mcp__brain__*`，并附带配置自检和安全优先的 Alpha 研究工作流。
 
 [![npm](https://img.shields.io/npm/v/dsh-worldquant?color=blue)](https://www.npmjs.com/package/dsh-worldquant)
+[![test](https://github.com/bit0620/dsh-worldquant/actions/workflows/test.yml/badge.svg)](https://github.com/bit0620/dsh-worldquant/actions/workflows/test.yml)
 [![dsh-plugin](https://img.shields.io/badge/topic-dsh--plugin-6f42c1)](https://github.com/topics/dsh-plugin)
 [![license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
