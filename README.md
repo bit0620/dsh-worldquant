@@ -163,7 +163,7 @@ $env:BRAIN_MCP_ARGS='["--from","wq-brain-mcp","wq-mcp"]'
 - [ ] 面向 BRAIN 工作流的 `dsh-regress` eval pack（字段选择、表达式修复、提交门禁）
 - [ ] 只读模式：即使 MCP server 暴露 submit，也只注册研究工具
 
-欢迎 issue 和 PR。如果你的 BRAIN MCP server 启动方式不同，提交 issue 时只给命令，不要给凭据。
+欢迎 issue 和 PR；提交前读 [CONTRIBUTING.md](CONTRIBUTING.md)。如果你的 BRAIN MCP server 启动方式不同，提交 issue 时只给命令，不要给凭据。
 
 ## 相关项目 / Related
 

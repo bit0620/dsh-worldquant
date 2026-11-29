@@ -163,7 +163,7 @@ A prompt can describe a workflow; it cannot guarantee the tools exist, keep cred
 - [ ] A `dsh-regress` eval pack for BRAIN workflows (field selection, expression repair, submission gating)
 - [ ] Read-only mode that registers only research tools even if the MCP server exposes submit
 
-Issues and PRs welcome. If your BRAIN MCP server uses a different launch shape, open an issue with the command (never the credentials) and we will document it.
+Issues and PRs welcome; read [CONTRIBUTING.md](CONTRIBUTING.md) first. If your BRAIN MCP server uses a different launch shape, open an issue with the command (never the credentials) and we will document it.
 
 ## Related
 
