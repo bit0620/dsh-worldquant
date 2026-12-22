@@ -8,6 +8,7 @@
 [![test](https://github.com/bit0620/dsh-worldquant/actions/workflows/test.yml/badge.svg)](https://github.com/bit0620/dsh-worldquant/actions/workflows/test.yml)
 [![dsh-plugin](https://img.shields.io/badge/topic-dsh--plugin-6f42c1)](https://github.com/topics/dsh-plugin)
 [![license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+[![dsh](https://img.shields.io/badge/dsh-0.2.x%20%7C%200.3.0--rc.3%2B-1f6feb)](package.json)
 
 DSH 很适合长链路、工具密集的研究循环；BRAIN 正好是这样一个平台：数据集、字段、仿真设置、提交检查、相关性、PnL。这个插件不重写 BRAIN 客户端，而是复用 DSH 官方 MCP bridge，把你已经在跑的 BRAIN MCP server 接进来。
 
@@ -21,6 +22,8 @@ DSH 很适合长链路、工具密集的研究循环；BRAIN 正好是这样一�
 - **无需构建** —— 纯 ESM JavaScript + YAML patch，git 或 npm 都能直接装。
 
 ## 安装
+
+要求 **DSH 0.2.x 或 0.3.0-rc.3+（< 0.4.0）**。
 
 ```sh
 dsh plugin --profile web add dsh-worldquant

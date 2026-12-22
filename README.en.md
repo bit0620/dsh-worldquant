@@ -8,6 +8,7 @@
 [![test](https://github.com/bit0620/dsh-worldquant/actions/workflows/test.yml/badge.svg)](https://github.com/bit0620/dsh-worldquant/actions/workflows/test.yml)
 [![dsh-plugin](https://img.shields.io/badge/topic-dsh--plugin-6f42c1)](https://github.com/topics/dsh-plugin)
 [![license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+[![dsh](https://img.shields.io/badge/dsh-0.2.x%20%7C%200.3.0--rc.3%2B-1f6feb)](package.json)
 
 DeepSeek Harness is a strong agent runtime for long, tool-heavy research loops. WorldQuant BRAIN is a tool-heavy research platform: datasets, fields, simulation settings, submission checks, correlations, and PnL. This plugin connects the two without writing a new BRAIN client: it uses DSH's official MCP bridge and the BRAIN MCP server you already run.
 
@@ -21,6 +22,8 @@ Not affiliated with WorldQuant. BRAIN credentials stay on your machine; this pac
 - **No build step** — plain ESM JavaScript and a YAML patch. Install from git or npm.
 
 ## Install
+
+Requires **DSH 0.2.x or 0.3.0-rc.3+ (< 0.4.0)**.
 
 ```sh
 dsh plugin --profile web add dsh-worldquant
