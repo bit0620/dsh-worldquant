@@ -12,10 +12,12 @@ test('registers brain_status and reports configuration', async () => {
     password: process.env.BRAIN_PASSWORD,
     args: process.env.BRAIN_MCP_ARGS,
     server: process.env.BRAIN_MCP_SERVER_NAME,
+    command: process.env.BRAIN_MCP_COMMAND,
   }
   try {
     process.env.BRAIN_USERNAME = 'user@example.com'
     process.env.BRAIN_PASSWORD = 'secret'
+    process.env.BRAIN_MCP_COMMAND = process.execPath
     process.env.BRAIN_MCP_ARGS = '["-m","wq_mcp"]'
     process.env.BRAIN_MCP_SERVER_NAME = 'brain'
     const value = await definition.execute({}, {})
@@ -24,6 +26,7 @@ test('registers brain_status and reports configuration', async () => {
     assert.deepEqual(value.mcp.args, ['-m', 'wq_mcp'])
     assert.deepEqual(value.credentials, { usernameSet: true, passwordSet: true })
     assert.equal(value.mcp.serverName, 'brain')
+    assert.equal(value.mcp.commandFound, true)
     const rendered = definition.output.render({}, value)
     assert.match(rendered[0].text, /configured/)
     assert.match(rendered[0].text, /已配置/)
@@ -35,6 +38,7 @@ test('registers brain_status and reports configuration', async () => {
       ['BRAIN_PASSWORD', previous.password],
       ['BRAIN_MCP_ARGS', previous.args],
       ['BRAIN_MCP_SERVER_NAME', previous.server],
+      ['BRAIN_MCP_COMMAND', previous.command],
     ]) {
       if (env === undefined) delete process.env[key]
       else process.env[key] = env
@@ -69,7 +73,7 @@ test('recognizes an external-auth MCP server without env credentials', async () 
   try {
     delete process.env.BRAIN_USERNAME
     delete process.env.BRAIN_PASSWORD
-    process.env.BRAIN_MCP_COMMAND = 'python'
+    process.env.BRAIN_MCP_COMMAND = process.execPath
     process.env.BRAIN_MCP_ARGS = '["D:/work/brain-mcp.py"]'
     const value = await definition.execute({}, {})
     assert.equal(value.configured, true)
@@ -232,5 +236,34 @@ test('honors a custom BRAIN_MCP_SERVER_NAME', async () => {
   } finally {
     if (previous === undefined) delete process.env.BRAIN_MCP_SERVER_NAME
     else process.env.BRAIN_MCP_SERVER_NAME = previous
+  }
+})
+
+test('marks a missing BRAIN_MCP_COMMAND as incomplete', async () => {
+  let definition
+  apply({ tools: { register(value) { definition = value } } })
+  const previous = {
+    username: process.env.BRAIN_USERNAME,
+    password: process.env.BRAIN_PASSWORD,
+    command: process.env.BRAIN_MCP_COMMAND,
+  }
+  try {
+    process.env.BRAIN_USERNAME = 'user@example.com'
+    process.env.BRAIN_PASSWORD = 'secret'
+    process.env.BRAIN_MCP_COMMAND = `${process.cwd()}/definitely-missing-dsh-worldquant-command`
+    const value = await definition.execute({}, {})
+    assert.equal(value.configured, false)
+    assert.equal(value.mcp.commandFound, false)
+    const rendered = definition.output.render({}, value)
+    assert.match(rendered[0].text, /command not found/)
+  } finally {
+    for (const [key, env] of [
+      ['BRAIN_USERNAME', previous.username],
+      ['BRAIN_PASSWORD', previous.password],
+      ['BRAIN_MCP_COMMAND', previous.command],
+    ]) {
+      if (env === undefined) delete process.env[key]
+      else process.env[key] = env
+    }
   }
 })

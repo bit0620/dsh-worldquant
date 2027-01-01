@@ -17,7 +17,7 @@ DSH 很适合长链路、工具密集的研究循环；BRAIN 正好是这样一�
 ## 提供什么
 
 - **`mcp__brain__*` 工具** —— BRAIN MCP server 发布的每个工具都会成为 DSH 原生工具。
-- **`brain_status`** —— 本地自检：报告 MCP 命令和认证模式（`env`、`external` 或 `missing`），不打印密钥、不调用 API；参数里的 `--token`、`--api-key`、`*_TOKEN=` 等会显示为 `<redacted>`。
+- **`brain_status`** —— 本地自检：报告 MCP 命令和认证模式（`env`、`external` 或 `missing`），并检查 `BRAIN_MCP_COMMAND` 是否在 PATH 或指定路径中存在；不打印密钥、不启动进程、不调用 API；参数里的 `--token`、`--api-key`、`*_TOKEN=` 等会显示为 `<redacted>`。
 - **一个真正能跑的工作流** —— 探索字段 → 写表达式 → 仿真 → 读检查 → 比相关性 → 最后才考虑提交。
 - **无需构建** —— 纯 ESM JavaScript + YAML patch，git 或 npm 都能直接装。
 
@@ -106,6 +106,7 @@ mcp: server "brain" via python -m wq_mcp
 | 现象 | 先检查 |
 | --- | --- |
 | 工具列表里没有 `mcp__brain__*` | DSH 日志里的 `mcp-brain` 行；`BRAIN_MCP_COMMAND` 能否单独启动；`BRAIN_MCP_ARGS` 是否是 JSON 字符串数组 |
+| `brain_status` 报 `command not found` | `BRAIN_MCP_COMMAND` 不在 PATH 或路径不对；改成绝对路径，或安装对应的 Python/uvx 命令 |
 | `brain_status` 报 `authMode: missing` | 是否只设置了用户名或只设置了密码；外部认证 server 需要设置 `BRAIN_MCP_COMMAND`/`ARGS` |
 | `brain_status` 报 `invalid BRAIN_MCP_ARGS` | 值必须是 JSON 数组，如 `["-m","wq_mcp"]`，不是命令行字符串 |
 | 查询超时 | `toolCallTimeoutMs` 默认 120s；先在 DSH 里跑一个只读 datasets 查询，不要直接仿真 |

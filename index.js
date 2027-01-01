@@ -1,3 +1,6 @@
+import { existsSync } from 'node:fs'
+import path from 'node:path'
+
 export const name = 'dsh-worldquant'
 export const inject = ['tools']
 
@@ -47,9 +50,10 @@ export function apply(ctx) {
               serverName: { type: 'string' },
               transport: { type: 'string' },
               command: { type: 'string' },
+              commandFound: { type: 'boolean' },
               args: { type: 'array', items: { type: 'string' } },
             },
-            required: ['serverName', 'transport', 'command', 'args'],
+            required: ['serverName', 'transport', 'command', 'commandFound', 'args'],
           },
           next: { type: 'array', items: { type: 'string' } },
         },
@@ -61,6 +65,7 @@ export function apply(ctx) {
       const usernameSet = Boolean(process.env.BRAIN_USERNAME)
       const passwordSet = Boolean(process.env.BRAIN_PASSWORD)
       const command = process.env.BRAIN_MCP_COMMAND ?? 'python'
+      const commandFound = findCommand(command)
       const serverName = process.env.BRAIN_MCP_SERVER_NAME ?? 'brain'
 
       let args = ['-m', 'wq_mcp']
@@ -82,7 +87,7 @@ export function apply(ctx) {
 
       const customServer = Boolean(process.env.BRAIN_MCP_COMMAND || process.env.BRAIN_MCP_ARGS)
       const authMode = usernameSet && passwordSet ? 'env' : customServer ? 'external' : 'missing'
-      const configured = argsValid && authMode !== 'missing'
+      const configured = argsValid && authMode !== 'missing' && commandFound
 
       const next = []
       if (authMode === 'missing') {
@@ -94,6 +99,9 @@ export function apply(ctx) {
       if (!argsValid) {
         next.push('修正 BRAIN_MCP_ARGS：必须是 JSON 字符串数组，例如 ["-m","wq_mcp"]。')
       }
+      if (!commandFound) {
+        next.push(`找不到 BRAIN_MCP_COMMAND：${command}；检查 PATH，或改成绝对路径。`)
+      }
       next.push(`启动会话后调用 mcp__${serverName}__* 工具；如果不存在，检查 harness 日志里的 mcp-brain。`)
       next.push('先跑只读查询（datasets/fields），再仿真；绝不自动提交 alpha。')
 
@@ -101,10 +109,34 @@ export function apply(ctx) {
         configured,
         authMode,
         credentials: { usernameSet, passwordSet },
-        mcp: { serverName, transport: 'stdio', command, args: redactArgs(args) },
+        mcp: { serverName, transport: 'stdio', command, commandFound, args: redactArgs(args) },
         next,
       }
     },
+  })
+}
+
+// Check the configured executable without starting it. This turns the most
+// common "tools are missing" cause into an actionable preflight warning.
+function findCommand(command) {
+  if (!command) return false
+  const candidates = []
+  const hasPath = command.includes('/') || command.includes('\\') || path.isAbsolute(command)
+  if (hasPath) {
+    candidates.push(command)
+  } else {
+    const extensions = process.platform === 'win32'
+      ? (process.env.PATHEXT ?? '.EXE;.CMD;.BAT;.COM').split(';').filter(Boolean)
+      : ['']
+    for (const dir of (process.env.PATH ?? '').split(path.delimiter).filter(Boolean)) {
+      candidates.push(path.join(dir, command))
+      if (process.platform === 'win32' && path.extname(command) === '') {
+        for (const extension of extensions) candidates.push(path.join(dir, command + extension))
+      }
+    }
+  }
+  return candidates.some(candidate => {
+    try { return existsSync(candidate) } catch { return false }
   })
 }
 
@@ -147,7 +179,8 @@ function renderStatus(value) {
     `dsh-worldquant: ${value.configured ? 'configured / 已配置' : 'incomplete / 未配置完整'}`,
     `auth: ${auth}`,
     `credentials: username ${value.credentials.usernameSet ? 'set / 已设置' : 'missing / 未设置'}, password ${value.credentials.passwordSet ? 'set / 已设置' : 'missing / 未设置'}`,
-    `mcp: server "${value.mcp.serverName}" via ${value.mcp.command} ${value.mcp.args.join(' ')}`,
+    `mcp: server "${value.mcp.serverName}" via ${value.mcp.command} ${value.mcp.args.join(' ')}` +
+      (value.mcp.commandFound === false ? ' (command not found)' : ''),
   ]
   for (const step of value.next) lines.push(`- ${step}`)
   return lines.join('\n')

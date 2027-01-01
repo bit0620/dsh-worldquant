@@ -17,7 +17,7 @@ Not affiliated with WorldQuant. BRAIN credentials stay on your machine; this pac
 ## What you get
 
 - **`mcp__brain__*` tools** — every tool your BRAIN MCP server publishes appears as a native DSH tool.
-- **`brain_status`** — a local preflight that reports the MCP command and the authentication mode (`env`, `external`, or `missing`), without printing secrets or calling the API; `--token`, `--api-key`, `*_TOKEN=` and similar arguments render as `<redacted>`.
+- **`brain_status`** — a local preflight that reports the MCP command and the authentication mode (`env`, `external`, or `missing`), and checks whether `BRAIN_MCP_COMMAND` exists on PATH or at the given path; it does not print secrets, start a process, or call the API. `--token`, `--api-key`, `*_TOKEN=` and similar arguments render as `<redacted>`.
 - **A workflow, not a toy demo** — the README and prompts below encode the loop that actually matters: explore fields → write an expression → simulate → read checks → compare correlation → only then consider submission.
 - **No build step** — plain ESM JavaScript and a YAML patch. Install from git or npm.
 
@@ -37,7 +37,7 @@ dsh plugin --profile web add github:bit0620/dsh-worldquant
 
 ## Configure a BRAIN MCP server
 
-The bundle reads four environment variables at startup:
+The bundle reads five environment variables at startup:
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
@@ -106,6 +106,7 @@ mcp: server "brain" via python -m wq_mcp
 | Symptom | Check first |
 | --- | --- |
 | No `mcp__brain__*` tools | The `mcp-brain` row in the DSH log; whether `BRAIN_MCP_COMMAND` starts on its own; whether `BRAIN_MCP_ARGS` is a JSON array of strings |
+| `brain_status` says `command not found` | `BRAIN_MCP_COMMAND` is not on PATH or the path is wrong; use an absolute path or install the Python/uvx command |
 | `brain_status` says `authMode: missing` | Whether only one of username/password is set; external-auth servers need `BRAIN_MCP_COMMAND`/`ARGS` |
 | `brain_status` says `invalid BRAIN_MCP_ARGS` | The value must be a JSON array such as `["-m","wq_mcp"]`, not a command-line string |
 | Queries time out | `toolCallTimeoutMs` defaults to 120s; run a read-only datasets query first rather than a simulation |
